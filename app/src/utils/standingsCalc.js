@@ -1,4 +1,4 @@
-import { siamoNoi } from './campionato.js';
+import { siamoNoi, siCalcola, soloRegolare } from './campionato.js';
 
 // Classifica calcolata dai risultati, non digitata.
 //
@@ -72,6 +72,37 @@ export function computeStandings(matches, sport, ourName, knownTeams = []) {
       if (b.wins !== a.wins) return b.wins - a.wins;
       return a.team_name.localeCompare(b.team_name);
     });
+}
+
+/* LA CLASSIFICA DI ADESSO, UNA SOLA.
+ *
+ * La schermata Classifica la calcolava dai risultati, Home leggeva la tabella
+ * salvata — che con i risultati inseriti resta a zero. Due schermate, due
+ * classifiche: con tutte le righe a zero punti l'ordine era quello in cui il
+ * database le restituiva, e Home mostrava «1ª» e «2ª» a caso.
+ *
+ * Con almeno un risultato si calcola; senza, vale quella scritta a mano. */
+export function classificaCorrente(standings, risultati, sport, ourName) {
+  const righe = Array.isArray(standings) ? standings : [];
+  if (siCalcola(risultati)) {
+    return computeStandings(soloRegolare(risultati), sport, ourName, righe.map(r => r.team_name));
+  }
+  const extra = (r, ruolo) => {
+    const e = sport.standings.extras.find(x => x.role === ruolo);
+    return e ? Number((r.stats || {})[e.key]) || 0 : 0;
+  };
+  const diff = r => extra(r, 'scored') - extra(r, 'conceded');
+  return [...righe].sort((a, b) =>
+    (b.points - a.points) || (b.wins - a.wins) || (diff(b) - diff(a)));
+}
+
+/* La posizione di una squadra, o niente. Prima che qualcuno abbia giocato non
+ * esiste una posizione: un numero lì sarebbe solo l'ordine di un elenco. */
+export function posizioneIn(classifica, nome) {
+  const righe = Array.isArray(classifica) ? classifica : [];
+  if (!nome || !righe.some(r => r.played > 0 || r.points > 0)) return null;
+  const i = righe.findIndex(r => siamoNoi(r.team_name, nome));
+  return i >= 0 ? i + 1 : null;
 }
 
 // Il turno più avanzato per cui esiste almeno un risultato: è la giornata che

@@ -24,6 +24,8 @@ export const state = {
   liveGame: null,
   nextMatch: null,
   standings: [],
+  // I risultati del girone: da loro si calcola la classifica, anche in Home.
+  leagueMatches: [],
   trainings: [],
   trainingRecurrences: [],
   calendar: [],
@@ -66,6 +68,7 @@ export function resetState() {
   state.liveGame = null;
   state.nextMatch = null;
   state.standings = [];
+  state.leagueMatches = [];
   state.trainings = [];
   state.trainingRecurrences = [];
   state.calendar = [];

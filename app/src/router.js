@@ -179,7 +179,7 @@ export async function loadSectorData(sectorId) {
   if (!sectorId) {
     state.roster = []; state.history = []; state.liveGame = null;
     state.nextMatch = null; state.standings = []; state.trainings = []; state.calendar = [];
-    state.trainingRecurrences = []; state.loghiSquadre = {};
+    state.trainingRecurrences = []; state.loghiSquadre = {}; state.leagueMatches = [];
     return;
   }
   const [roster, history, liveGame, nextMatch, standings, trainings, calendar, trainingRecurrences] = await Promise.all([
@@ -200,6 +200,16 @@ export async function loadSectorData(sectorId) {
   state.trainings = trainings;
   state.calendar = calendar;
   state.trainingRecurrences = trainingRecurrences;
+
+  // I risultati del girone, a parte: se mancano si resta con la classifica
+  // scritta a mano invece di far fallire il caricamento della categoria.
+  try {
+    const { fetchLeagueMatches } = await import('./api/leagueMatches.js');
+    state.leagueMatches = await fetchLeagueMatches(sectorId, seasonId) || [];
+  } catch (e) {
+    console.error(e);
+    state.leagueMatches = [];
+  }
 
   /* I LOGHI, DOPO LA CLASSIFICA perché vengono da lei: una richiesta sola per
    * tutti, e se il deposito non c'è ancora — migrazione 063 non eseguita — si

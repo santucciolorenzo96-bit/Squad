@@ -998,7 +998,9 @@ export function Classifica() {
   async function ricaricaRisultati() {
     if (inCampione()) { setRisultati([]); return; }
     try {
-      setRisultati(await fetchLeagueMatches(state.activeSectorId, state.activeSeasonId) || []);
+      const letti = await fetchLeagueMatches(state.activeSectorId, state.activeSeasonId) || [];
+      state.leagueMatches = letti;   // Home calcola la classifica da questi
+      setRisultati(letti);
     } catch (e) {
       console.error(e);
       setRisultati([]);

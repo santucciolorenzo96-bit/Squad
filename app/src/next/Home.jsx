@@ -1,6 +1,8 @@
 import React from 'react';
 import { state } from '../state.js';
-import { standingsPosition, computeRecord, computeTeamPPG } from '../utils/stats.js';
+import { computeRecord, computeTeamPPG } from '../utils/stats.js';
+import { classificaCorrente, posizioneIn } from '../utils/standingsCalc.js';
+import { currentSport } from '../utils/sports/index.js';
 import { logoDi, nomeDiLega } from '../utils/campionato.js';
 import { nomeSquadra } from '../utils/nomiSquadra.js';
 import { partiteGiocate, comeTabellini } from '../utils/giocate.js';
@@ -76,10 +78,12 @@ function Apertura({ partita, onSezione }) {
   const casa = dove === CASA;
   const scaduta = g != null && g < 0;
   const noi = (state.teamProfile || {}).name || 'Noi';
-  const posLoro = standingsPosition(state.standings, partita.opponent);
+  const nomeLega = nomeDiLega(state.standings, noi);
+  const classifica = classificaCorrente(state.standings, state.leagueMatches, currentSport(), nomeLega);
+  const posLoro = posizioneIn(classifica, partita.opponent);
   // Con il nome di lega: in classifica la nostra riga porta il nome federale,
   // e cercandola col nome dell'anagrafica la posizione non compariva.
-  const posNoi = standingsPosition(state.standings, nomeDiLega(state.standings, noi));
+  const posNoi = posizioneIn(classifica, nomeLega);
   const logoNostro = (state.teamProfile || {}).logo_url || null;
   /* IL LOGO DELL'AVVERSARIO, che qui non c'era mai stato: il riquadro riceveva
    * `null` dalla parte loro, perché quando questa scheda è stata scritta i
@@ -241,8 +245,9 @@ function Stagione() {
   const ppg = computeTeamPPG(giocate);
   /* E la posizione col nome di lega: in classifica la nostra riga porta il
    * nome federale, e cercandola col nome dell'anagrafica non si trovava. */
-  const pos = state.teamProfile
-    ? standingsPosition(state.standings, nomeDiLega(state.standings, state.teamProfile.name))
+  const nomeLega = state.teamProfile ? nomeDiLega(state.standings, state.teamProfile.name) : null;
+  const pos = nomeLega
+    ? posizioneIn(classificaCorrente(state.standings, state.leagueMatches, currentSport(), nomeLega), nomeLega)
     : null;
   if (giocate.length === 0 && !pos) return null;
 
